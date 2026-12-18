@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#fff4dc" />
+  <meta name="color-scheme" content="light" />
+  <title>🧧 오늘의 복주머니</title>
+  <link rel="preload" as="image" href="gold_pouch.webp" type="image/webp" />
+  <style>
+    :root {
+      --bg-1: #fffaf0;
+      --bg-2: #ffe9c2;
+      --text-main: #2a1806;
+      --text-sub: #6b4413;
+      --card-bg: #fffdf7;
+      --card-border: #e9c06c;
+      --gold-deep: #9a5f05;
+      --btn-1: #ffd95a;
+      --btn-2: #f0a51e;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100%;
+      background: radial-gradient(circle at 50% 18%, var(--bg-1) 0%, var(--bg-2) 78%, #ffe0ab 100%);
+      color: var(--text-main);
+      font-family: "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", system-ui, -apple-system, sans-serif;
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+
+    body {
+      min-height: 100vh;
+      min-height: 100dvh;
+      overflow-x: hidden;
+    }
+
+    button {
+      font-family: inherit;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    [hidden] { display: none !important; }
+
+    .app {
+      width: 100%;
+      max-width: 460px;
+      margin: 0 auto;
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: calc(14px + env(safe-area-inset-top)) 16px calc(12px + env(safe-area-inset-bottom));
+      position: relative;
+    }
+
+    /* ---------- Header ---------- */
+    .top {
+      width: 100%;
+      text-align: center;
+      flex: 0 0 auto;
+      padding-top: 4px;
+    }
+
+    .title {
+      margin: 0;
+      font-size: 31px;
+      line-height: 1.25;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      color: var(--text-main);
+    }
+
+    .subtitle {
+      margin: 8px 0 0;
+      font-size: 19px;
+      line-height: 1.45;
+      font-weight: 700;
+      color: var(--text-sub);
+      word-break: keep-all;
+    }
+
+    body[data-screen="result"] .title { font-size: 25px; }
+    body[data-screen="result"] .subtitle { font-size: 17px; margin-top: 4px; }
+
+    /* ---------- Stage ---------- */
+    .stage {
+      flex: 1 0 auto;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 0 6px;
+    }
+
+    .view {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* ---------- Pouch (main) ---------- */
+    .pouch-btn {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: min(82vw, 356px);
+      padding: 26px 10px 22px;
+      margin: 0;
+      border: none;
+      border-radius: 50%;
+      background: transparent;
+      cursor: pointer;
+      outline: none;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
+    .pouch-btn:focus-visible,
+    .pouch-mini:focus-visible,
+    .retry-btn:focus-visible {
+      outline: 4px solid #1f6feb;
+      outline-offset: 4px;
+    }
+
+    .pouch-btn:active .pouch-img { transform: scale(0.96); }
+
+    .halo {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 96%;
+      aspect-ratio: 1;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 213, 79, 0.5) 0%, rgba(255, 213, 79, 0.18) 45%, rgba(255, 213, 79, 0) 70%);
+      pointer-events: none;
+    }
+
+    .ring {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 70%;
+      aspect-ratio: 1;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      border: 4px solid rgba(240, 165, 30, 0.65);
+      pointer-events: none;
+      animation: ringPulse 2.4s ease-out infinite;
+      opacity: 0;
+    }
+
+    .ring-2 { animation-delay: 1.2s; }
+
+    @keyframes ringPulse {
+      0%   { transform: translate(-50%, -50%) scale(0.72); opacity: 0.85; }
+      100% { transform: translate(-50%, -50%) scale(1.5); opacity: 0; }
+    }
+
+    .pouch-picture {
+      display: block;
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      animation: pouchBreathe 2.6s ease-in-out infinite;
+      will-change: transform;
+    }
+
+    .pouch-img,
+    .pouch-mini-img {
+      display: block;
+      width: 100%;
+      height: auto;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-user-drag: none;
+      pointer-events: none;
+      filter: drop-shadow(0 16px 22px rgba(120, 75, 8, 0.32));
+      transition: transform 0.2s ease;
+    }
+
+    @keyframes pouchBreathe {
+      0%, 100% { transform: scale(1); }
+      50%      { transform: scale(1.035); }
+    }
+
+    .pouch-btn.tapped .pouch-picture { animation: pouchWiggle 0.6s ease-in-out; }
+
+    @keyframes pouchWiggle {
+      0%   { transform: rotate(0deg) scale(1); }
+      20%  { transform: rotate(-5deg) scale(1.06); }
+      40%  { transform: rotate(5deg) scale(1.08); }
+      60%  { transform: rotate(-4deg) scale(1.05); }
+      80%  { transform: rotate(3deg) scale(1.02); }
+      100% { transform: rotate(0deg) scale(1); }
+    }
+
+    .tap-hint {
+      position: absolute;
+      z-index: 3;
+      top: 12%;
+      right: 6%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 74px;
+      height: 54px;
+      padding: 0 18px;
+      border-radius: 999px;
+      background: #2a1806;
+      color: #fff6dc;
+      font-size: 25px;
+      font-weight: 900;
+      letter-spacing: 0.02em;
+      box-shadow: 0 6px 14px rgba(42, 24, 6, 0.35);
+      animation: hintBounce 1.3s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    .tap-hint::after {
+      content: "";
+      position: absolute;
+      left: 14px;
+      bottom: -8px;
+      width: 0;
+      height: 0;
+      border: 9px solid transparent;
+      border-top-color: #2a1806;
+      border-bottom: 0;
+      transform: rotate(18deg);
+    }
+
+    @keyframes hintBounce {
+      0%, 100% { transform: translateY(0) rotate(4deg); }
+      50%      { transform: translateY(-8px) rotate(4deg); }
+    }
+
+    /* ---------- Result view ---------- */
+    .pouch-mini {
+      position: relative;
+      display: block;
+      width: min(38vw, 150px);
+      padding: 6px 10px;
+      margin: 0 auto 6px;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      outline: none;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
+    .pouch-mini .pouch-picture {
+      animation: none;
+    }
+
+    .pouch-mini:active .pouch-mini-img { transform: scale(0.94); }
+
+    .pouch-mini.tapped .pouch-picture { animation: pouchWiggle 0.6s ease-in-out; }
+
+    .card {
+      width: 100%;
+      max-width: 356px;
+      background: var(--card-bg);
+      border: 3px solid var(--card-border);
+      border-radius: 30px;
+      padding: 22px 20px 20px;
+      box-shadow: 0 14px 30px rgba(120, 75, 8, 0.18);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 8px;
+      background: linear-gradient(90deg, #f78da7, #fbb07e, #fce079, #86d6bb, #8ec7f8, #c4a9f8);
+    }
+
+    .card.animate {
+      animation: cardPop 0.42s cubic-bezier(0.22, 1.25, 0.36, 1) both;
+    }
+
+    @keyframes cardPop {
+      0%   { opacity: 0; transform: scale(0.86) translateY(14px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 7px 20px;
+      margin-bottom: 14px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #fff1be 0%, #ffd257 100%);
+      border: 2px solid #d4951f;
+      color: #5a3300;
+      font-size: 19px;
+      font-weight: 900;
+      letter-spacing: 0.01em;
+      box-shadow: 0 4px 10px rgba(200, 140, 20, 0.22);
+    }
+
+    .message {
+      margin: 0;
+      font-size: 24px;
+      line-height: 1.66;
+      font-weight: 800;
+      color: var(--text-main);
+      letter-spacing: -0.01em;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+      text-wrap: balance;
+    }
+
+    .divider {
+      width: 60px;
+      height: 3px;
+      border-radius: 3px;
+      background: var(--card-border);
+      margin: 16px 0 12px;
+    }
+
+    .date {
+      margin: 0;
+      font-size: 17px;
+      line-height: 1.4;
+      font-weight: 700;
+      color: var(--text-sub);
+    }
+
+    .retry-btn {
+      width: 100%;
+      max-width: 356px;
+      min-height: 60px;
+      margin-top: 16px;
+      padding: 12px 20px;
+      border: 3px solid #b97a0d;
+      border-radius: 22px;
+      background: linear-gradient(180deg, var(--btn-1) 0%, var(--btn-2) 100%);
+      color: #2a1806;
+      font-size: 22px;
+      line-height: 1.3;
+      font-weight: 900;
+      letter-spacing: -0.01em;
+      cursor: pointer;
+      box-shadow: 0 8px 0 #a4690a, 0 14px 22px rgba(120, 75, 8, 0.25);
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
+    .retry-btn:active {
+      transform: translateY(4px);
+      box-shadow: 0 4px 0 #a4690a, 0 8px 14px rgba(120, 75, 8, 0.25);
+    }
+
+    /* ---------- Footer ---------- */
+    .footer {
+      flex: 0 0 auto;
+      width: 100%;
+      text-align: center;
+      font-size: 15px;
+      line-height: 1.5;
+      font-weight: 600;
+      color: var(--text-sub);
+      padding-top: 10px;
+      opacity: 0.92;
+    }
+
+    /* ---------- Sparkle FX layer ---------- */
+    #fxLayer {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 50;
+    }
+
+    .fx-dot {
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      margin: -7px 0 0 -7px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #ffffff 0%, #ffe873 40%, #f5ad21 80%, rgba(245, 173, 33, 0) 100%);
+      box-shadow: 0 0 12px #ffdf6b;
+      animation: fxBurst 0.9s ease-out forwards;
+    }
+
+    .fx-star {
+      position: absolute;
+      margin: -14px 0 0 -14px;
+      font-size: 28px;
+      line-height: 28px;
+      animation: fxStarBurst 1s ease-out forwards;
+      will-change: transform, opacity;
+    }
+
+    @keyframes fxBurst {
+      0%   { opacity: 1; transform: translate(0, 0) scale(0.5); }
+      100% { opacity: 0; transform: translate(var(--tx), var(--ty)) scale(1.6); }
+    }
+
+    @keyframes fxStarBurst {
+      0%   { opacity: 0; transform: translate(0, 0) scale(0.4) rotate(0deg); }
+      15%  { opacity: 1; }
+      100% { opacity: 0; transform: translate(var(--tx), var(--ty)) scale(1.35) rotate(var(--rot)); }
+    }
+
+    @media (max-height: 640px) {
+      .title { font-size: 27px; }
+      .subtitle { font-size: 17px; }
+      .pouch-btn { width: min(72vw, 300px); }
+      .pouch-mini { width: min(32vw, 118px); }
+      .message { font-size: 23px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .pouch-picture, .ring, .tap-hint { animation: none; }
+    }
+  </style>
+</head>
+<body data-screen="pouch">
+  <div class="app">
+    <header class="top">
+      <h1 class="title" id="title">🧧 오늘의 복주머니</h1>
+      <p class="subtitle" id="subtitle">복주머니를 손가락으로 톡 눌러 보세요!</p>
+    </header>
+
+    <main class="stage">
+      <!-- 첫 화면: 복주머니 -->
+      <section class="view" id="viewPouch" aria-label="복주머니">
+        <button type="button" class="pouch-btn" id="pouchBtn" aria-label="복주머니를 눌러 오늘의 복 뽑기">
+          <span class="halo" aria-hidden="true"></span>
+          <span class="ring ring-1" aria-hidden="true"></span>
+          <span class="ring ring-2" aria-hidden="true"></span>
+          <span class="pouch-picture">
+            <picture>
+              <source srcset="gold_pouch.webp" type="image/webp" />
+              <img src="gold_pouch.png" alt="금색 복주머니" class="pouch-img" width="640" height="578" draggable="false" />
+            </picture>
+          </span>
+          <span class="tap-hint" aria-hidden="true">톡!</span>
+        </button>
+      </section>
+
+      <!-- 결과 화면 -->
+      <section class="view" id="viewResult" aria-label="오늘의 복 결과" hidden>
+        <button type="button" class="pouch-mini" id="pouchMini" aria-label="복주머니를 다시 눌러 새 복 뽑기">
+          <span class="pouch-picture">
+            <picture>
+              <source srcset="gold_pouch.webp" type="image/webp" />
+              <img src="gold_pouch.png" alt="" class="pouch-mini-img" width="640" height="578" draggable="false" />
+            </picture>
+          </span>
+        </button>
+
+        <article class="card" id="card">
+          <div class="badge">✨ 오늘의 복 ✨</div>
+          <p class="message" id="message" aria-live="polite"></p>
+          <div class="divider" aria-hidden="true"></div>
+          <p class="date" id="dateText"></p>
+        </article>
+
+        <button type="button" class="retry-btn" id="retryBtn">🔄 한 번 더 뽑기</button>
+      </section>
+    </main>
+
+    <footer class="footer">경서코치 · 시니어 AI 활용 수업</footer>
+  </div>
+
+  <div id="fxLayer" aria-hidden="true"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var MESSAGES = [
+        "따뜻한 물 한 잔으로 하루를 시작해 보세요. 몸도 마음도 포근해집니다.",
+        "오늘은 가볍게 산책해 보세요. 바람을 맞으면 기분이 환해집니다.",
+        "거울 속 내 모습에 활짝 웃어 보세요. 웃음은 하루를 밝히는 보약이랍니다.",
+        "가족에게 '잘 지내니?' 짧은 안부를 전해 보세요. 마음이 따뜻해집니다.",
+        "오늘 하루도 수고 많으셨어요. 어깨를 쭉 펴고 기지개 한번 켜 보세요.",
+        "햇살이 좋은 곳에서 잠시 눈을 감고 숨을 깊게 쉬어 보세요.",
+        "좋아하는 음악 한 곡을 흥얼거려 보세요. 기분 좋은 하루가 됩니다.",
+        "오늘 만나는 사람에게 먼저 '안녕하세요' 인사해 보세요. 복이 따라옵니다.",
+        "물 한 잔을 천천히 드셔 보세요. 작은 습관이 몸을 건강하게 지켜 줍니다.",
+        "오늘은 어제보다 조금 더 일찍 잠자리에 들어 보세요. 내일이 개운합니다.",
+        "친구에게 '보고 싶어' 한마디 전해 보세요. 오랜 인연이 더 깊어집니다.",
+        "창밖을 바라보며 하늘을 한번 올려다보세요. 마음이 넓어집니다.",
+        "오늘은 신나는 노래에 맞춰 어깨를 흔들어 보세요. 웃음이 샘솟습니다.",
+        "감사한 일 세 가지를 떠올려 보세요. 오늘 하루가 더욱 행복해집니다.",
+        "따뜻한 차 한 잔 드시며 잠시 쉬어 가세요. 여유가 참 좋습니다.",
+        "오늘은 집 앞 공원까지 걸어가 보세요. 작은 산책이 큰 즐거움을 줍니다.",
+        "자녀에게 오늘 있었던 좋은 일을 이야기해 보세요. 대화가 꽃을 피웁니다.",
+        "손을 따뜻하게 비비고 주무르며 손가락 운동을 해 보세요.",
+        "오늘도 건강하게 눈을 뜨셨네요. 그 자체로 참 감사한 일입니다.",
+        "좋아하는 사진 한 장을 꺼내 보세요. 행복한 기억이 마음을 데워 줍니다.",
+        "손주에게 전화를 걸어 목소리를 들어 보세요. 웃음이 절로 납니다.",
+        "오늘은 꼭 웃을 일이 생길 거예요. 기분 좋은 행운이 찾아옵니다.",
+        "천천히 숨을 들이쉬고 내쉬어 보세요. 마음이 차분해집니다.",
+        "오늘은 꽃 한 송이를 들여다보세요. 예쁜 것을 보면 마음도 예뻐집니다.",
+        "무리하지 마시고 오늘은 물을 충분히 챙겨 드세요.",
+        "이웃에게 따뜻한 미소 한 번 지어 보세요. 동네가 더 정다워집니다.",
+        "오늘은 좋아하는 옷을 꺼내 입어 보세요. 기분이 한결 좋아집니다.",
+        "지금까지 열심히 살아오신 당신이 참 자랑스럽습니다.",
+        "식사할 때 천천히 꼭꼭 씹어 드세요. 몸이 참 기뻐합니다.",
+        "가까운 사람에게 고맙다고 말해 보세요. 마음이 포근해집니다.",
+        "오늘의 작은 목표 하나를 정해 보세요. 성취감이 참 좋습니다.",
+        "저녁에는 따뜻한 물로 발을 담가 보세요. 하루의 피로가 풀립니다.",
+        "오늘 하늘에 뜬 구름을 한번 바라보세요. 마음이 환해집니다.",
+        "좋아하는 음식을 맛있게 드세요. 잘 먹는 것이 참 큰 복입니다.",
+        "옛 친구의 얼굴을 떠올려 보세요. 미소가 절로 지어집니다.",
+        "오늘은 크게 웃어 보는 날이에요. 웃으면 복이 와요!",
+        "눈을 감고 좋아하는 꽃 향기를 떠올려 보세요. 마음이 맑아집니다.",
+        "오늘 하루 감사한 마음으로 보내 보세요. 좋은 일이 생깁니다.",
+        "자주 쓰는 물건을 정리해 보세요. 마음까지 정돈되는 기분이 듭니다.",
+        "오늘은 가족과 함께 식탁에 둘러앉아 보세요. 행복은 가까이에 있습니다.",
+        "말할 때 천천히, 고운 말로 해 보세요. 복이 따라옵니다.",
+        "하루 세 번 스트레칭! 어깨, 허리, 무릎을 부드럽게 움직여 보세요.",
+        "오늘은 좋아하는 차를 한 잔 우려 보세요. 향이 마음을 편안하게 합니다.",
+        "당신의 오늘을 진심으로 응원합니다. 행운이 가득하시길!"
+      ];
+
+      var body = document.body;
+      var viewPouch = document.getElementById("viewPouch");
+      var viewResult = document.getElementById("viewResult");
+      var pouchBtn = document.getElementById("pouchBtn");
+      var pouchMini = document.getElementById("pouchMini");
+      var card = document.getElementById("card");
+      var messageEl = document.getElementById("message");
+      var dateEl = document.getElementById("dateText");
+      var retryBtn = document.getElementById("retryBtn");
+      var fxLayer = document.getElementById("fxLayer");
+      var subtitleEl = document.getElementById("subtitle");
+
+      var busy = false;
+      var lastIndex = -1;
+      var audioCtx = null;
+
+      var DEFAULT_SUB = "복주머니를 손가락으로 톡 눌러 보세요!";
+      var RESULT_SUB = "마음에 드셨나요? 복주머니를 다시 눌러도 좋아요!";
+
+      function getTodayText() {
+        var now = new Date();
+        var weekdays = ["일요일", "월요일", "화요일", "수요일", "목요일", "금요일", "토요일"];
+        return now.getFullYear() + "년 " + (now.getMonth() + 1) + "월 " + now.getDate() + "일 " + weekdays[now.getDay()];
+      }
+
+      function pickMessage() {
+        var idx = Math.floor(Math.random() * MESSAGES.length);
+        if (MESSAGES.length > 1 && idx === lastIndex) {
+          idx = (idx + 1 + Math.floor(Math.random() * (MESSAGES.length - 1))) % MESSAGES.length;
+        }
+        lastIndex = idx;
+        return MESSAGES[idx];
+      }
+
+      /* 소리: 브라우저가 막거나 지원하지 않아도 절대 오류가 나지 않게 감쌉니다. */
+      function playChime() {
+        try {
+          var AudioCtor = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtor) return;
+          if (!audioCtx) audioCtx = new AudioCtor();
+          if (audioCtx.state === "suspended") {
+            audioCtx.resume().catch(function () {});
+          }
+          var now = audioCtx.currentTime;
+          var notes = [523.25, 659.25, 783.99, 1046.5];
+          for (var i = 0; i < notes.length; i++) {
+            var osc = audioCtx.createOscillator();
+            var gain = audioCtx.createGain();
+            osc.type = "sine";
+            var start = now + i * 0.075;
+            osc.frequency.setValueAtTime(notes[i], start);
+            gain.gain.setValueAtTime(0.0001, start);
+            gain.gain.exponentialRampToValueAtTime(0.12, start + 0.025);
+            gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.38);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(start);
+            osc.stop(start + 0.4);
+          }
+        } catch (err) {
+          /* 소리는 없어도 화면은 정상 동작 */
+        }
+      }
+
+      function burstSparkles(originEl) {
+        try {
+          var rect = originEl.getBoundingClientRect();
+          var cx = rect.left + rect.width / 2;
+          var cy = rect.top + rect.height * 0.55;
+          var stars = ["✨", "⭐", "🌟", "💛", "🍀"];
+          var count = 22;
+          for (var i = 0; i < count; i++) {
+            var isStar = i % 3 === 0;
+            var el = document.createElement("span");
+            var angle = (Math.PI * 2 * i) / count + Math.random() * 0.4;
+            var dist = 70 + Math.random() * 110;
+            el.style.left = cx + "px";
+            el.style.top = cy + "px";
+            el.style.setProperty("--tx", (Math.cos(angle) * dist).toFixed(1) + "px");
+            el.style.setProperty("--ty", (Math.sin(angle) * dist - 20).toFixed(1) + "px");
+            if (isStar) {
+              el.className = "fx-star";
+              el.textContent = stars[i % stars.length];
+              el.style.setProperty("--rot", Math.round(Math.random() * 360 - 180) + "deg");
+              el.style.animationDelay = (Math.random() * 0.12).toFixed(2) + "s";
+            } else {
+              el.className = "fx-dot";
+              el.style.animationDelay = (Math.random() * 0.1).toFixed(2) + "s";
+            }
+            fxLayer.appendChild(el);
+            (function (node) {
+              setTimeout(function () {
+                if (node.parentNode) node.parentNode.removeChild(node);
+              }, 1300);
+            })(el);
+          }
+        } catch (err) {
+          /* 장식 효과 실패해도 무시 */
+        }
+      }
+
+      function showResult() {
+        var text = pickMessage();
+        messageEl.textContent = text;
+        dateEl.textContent = getTodayText();
+
+        body.setAttribute("data-screen", "result");
+        subtitleEl.textContent = RESULT_SUB;
+        viewPouch.hidden = true;
+        viewResult.hidden = false;
+
+        card.classList.remove("animate");
+        // 강제로 리플로우시켜 애니메이션을 다시 시작
+        void card.offsetWidth;
+        card.classList.add("animate");
+
+        busy = false;
+      }
+
+      function drawFrom(originEl) {
+        if (busy) return;
+        busy = true;
+        try { playChime(); } catch (err) {}
+        burstSparkles(originEl);
+        originEl.classList.remove("tapped");
+        void originEl.offsetWidth;
+        originEl.classList.add("tapped");
+        setTimeout(function () {
+          originEl.classList.remove("tapped");
+          showResult();
+        }, 420);
+      }
+
+      pouchBtn.addEventListener("click", function () { drawFrom(pouchBtn); });
+      pouchMini.addEventListener("click", function () { drawFrom(pouchMini); });
+      retryBtn.addEventListener("click", function () { drawFrom(pouchMini); });
+
+      // 첫 진입 시 복주머니에 시선을 끌기 위한 살짝 흔들기 (한 번만)
+      setTimeout(function () {
+        if (body.getAttribute("data-screen") === "pouch" && !busy) {
+          pouchBtn.classList.add("tapped");
+          setTimeout(function () { pouchBtn.classList.remove("tapped"); }, 700);
+        }
+      }, 900);
+    })();
+  </script>
+</body>
+</html>
